@@ -16,7 +16,7 @@ const anker = (() => { try { return decodeURIComponent(location.hash); } catch {
 const ausLink = anker.match(/^#start=(de:[\d:]+)~(.{1,60})$/);
 if (ausLink) { ein.start = { id: ausLink[1], name: ausLink[2] }; merke('einstellungen', ein); history.replaceState(null, '', location.pathname + location.search); }
 
-let tage = [], letzterEintrag = '';
+let tage = [], letzterEintrag = '', planText = '', planStand = null, planGeholt = null;
 let wahl = null;               // { datum, richtung, nr?, frei?, eigen?, zeit? }
 let vonHand = null;            // Zeitpunkt, zu dem Tag oder Richtung selbst gewählt wurden
 // Letzte Antwort bleibt gespeichert: im Tunnel und beim Öffnen ist sofort etwas zu sehen
@@ -35,6 +35,8 @@ const tagText = (datum, lang) => {
   return new Intl.DateTimeFormat('de-DE', { weekday: lang ? 'long' : 'short', day: 'numeric', month: lang ? 'long' : 'numeric', timeZone: 'Europe/Berlin' })
     .format(ausBerlin(datum, '12:00'));
 };
+
+const deDatum = (d) => d.split('-').reverse().join('.');
 
 // --- Was ist gerade gemeint? ---
 function rahmen() {
@@ -208,7 +210,7 @@ function setze(id, h) {
 }
 function zeigeWahl() {
   const heute = berlin(jetzt()).datum;
-  setze('tage', tage.filter((t) => t.datum >= heute).slice(0, 14).map((t) =>
+  setze('tage', tage.filter((t) => t.datum >= heute).slice(0, 10).map((t) =>
     `<button type="button" data-tag="${t.datum}" aria-pressed="${!wahl.eigen && t.datum === wahl.datum}"><b>${tagText(t.datum)}</b><span>${t.von}–${t.bis}</span></button>`).join('') +
     `<button type="button" data-tag="eigen" aria-pressed="${!!wahl.eigen}"><b>Andere Zeit</b><span>selbst wählen</span></button>`);
   for (const k of $('richtung').children) k.setAttribute('aria-pressed', k.dataset.richtung === wahl.richtung);
@@ -223,10 +225,12 @@ function zeige() {
   const r = rahmen(), b = berechne();
   const warnung = fehler ? `<p class="hinweis${b ? ' ruhig' : ''}">${esc(fehler)} ${b ? `Du siehst den Stand von ${uhr(daten.stand)} Uhr.` : ''} <button type="button" class="taste" data-tun="neu">Erneut versuchen</button></p>` : '';
 
-  setze('vorlesungen', r.tag.termine.length ? `<h2>Vorlesungen ${esc(tagText(r.tag.datum, true).replace(/^(Heute|Morgen)$/, (x) => x.toLowerCase()))}</h2><ul class="plan">${r.tag.termine.map((t, i) =>
+  const planAlt = planStand && minuten(ausBerlin(planStand, '12:00'), jetzt()) > 10 * 1440
+    ? `<p class="klein">Zuletzt am ${esc(deDatum(planStand))} mit Rapla abgeglichen, der Plan kann veraltet sein.</p>` : '';
+  setze('vorlesungen', (r.tag.termine.length ? `<h2>Vorlesungen ${esc(tagText(r.tag.datum, true).replace(/^(Heute|Morgen)$/, (x) => x.toLowerCase()))}</h2><ul class="plan">${r.tag.termine.map((t, i) =>
     `<li><button type="button" data-nr="${i}" aria-pressed="${i === r.nr && !wahl.frei}"><span class="zeit">${t.von}<br>${t.bis}</span><span><b>${esc(t.titel)}</b><br>${esc(t.raum)}</span></button></li>`).join('')}</ul>${r.tag.termine.length > 1
     ? `<p class="klein">${r.hin ? 'Erst später da? Tippe auf die Vorlesung, zu der du fährst.' : 'Früher weg? Tippe auf die letzte Vorlesung, die du besuchst.'}</p>` : ''}`
-    : !tage.some((t) => t.datum >= berlin(jetzt()).datum) ? `<h2>Stundenplan</h2><p>Der Plan ist leer. Der letzte Eintrag war am ${esc(letzterEintrag)}. Bis neue Wochen drin sind, wählst du oben die Zeit selbst.</p>` : '');
+    : !tage.some((t) => t.datum >= berlin(jetzt()).datum) ? `<h2>Stundenplan</h2><p>Der Plan ist leer. Der letzte Eintrag war am ${esc(letzterEintrag)}. Bis neue Wochen drin sind, wählst du oben die Zeit selbst.</p>` : '') + planAlt);
 
   if (!ein.start) {
     setze('anzeige', '<div class="leer"><p class="satz">Wo steigst du ein?</p><p>Wähle deinen Bahnhof, dann siehst du die passende S-Bahn zur nächsten Vorlesung.</p><button type="button" class="haupttaste" data-tun="einstellen">Bahnhof wählen</button></div>');
@@ -263,6 +267,9 @@ function klartext(html) {
 function wechsle(neu) {
   wahl = neu; vonHand = jetzt(); gewaehlt = null; wege = null; wegeStand = null; fehler = '';
   zeige(); lade();
+  // Gewählten Tag in der Leiste sichtbar halten
+  const leiste = $('tage').getBoundingClientRect(), tag = $('tage').querySelector('[aria-pressed=true]')?.getBoundingClientRect();
+  if (tag) $('tage').scrollLeft += tag.left + tag.width / 2 - leiste.left - leiste.width / 2;
 }
 const eigeneZeit = () => ({ eigen: true, richtung: 'hin', datum: berlin(plus(jetzt(), 1440)).datum, zeit: '09:30' });
 document.addEventListener('click', (e) => {
@@ -356,14 +363,24 @@ function automatik() {
 }
 async function takt() {
   if (document.visibilityState !== 'visible') return;
+  if (!planGeholt || minuten(planGeholt, jetzt()) >= 30) await holePlan();
   automatik();
   if (faellig()) await lade(); else zeige();
 }
-try {
-  const plan = await (await fetch('stundenplan.json', { cache: 'no-cache' })).json();
-  tage = lerntage(plan.termine);
-  letzterEintrag = tage.length ? tage.at(-1).datum.split('-').reverse().join('.') : '';
-} catch { /* ohne Plan bleibt die eigene Zeit */ }
+// Der Plan wird mehrmals täglich mit Rapla abgeglichen, deshalb auch in der offenen App ab und zu neu lesen
+async function holePlan() {
+  try {
+    const text = await (await fetch('stundenplan.json', { cache: 'no-cache' })).text();
+    const plan = JSON.parse(text);
+    planGeholt = jetzt();
+    if (text === planText) return;
+    planText = text; planStand = plan.stand ?? null; tage = lerntage(plan.termine);
+    letzterEintrag = tage.length ? deDatum(tage.at(-1).datum) : '';
+    // Verschobene oder gestrichene Vorlesungen können die gewählte ungültig machen
+    if (wahl && !wahl.eigen && (wahl.nr !== undefined || !tage.some((t) => t.datum === wahl.datum))) { wahl = null; vonHand = null; gewaehlt = null; wege = null; wegeStand = null; }
+  } catch { /* ohne Netz und ohne Plan bleibt die eigene Zeit */ }
+}
+await holePlan();
 automatik(); zeige(); lade();
 setInterval(takt, TAKT);
 setInterval(() => { if (document.visibilityState === 'visible') zeige(); }, 15000);

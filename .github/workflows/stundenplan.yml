@@ -1,0 +1,39 @@
+name: Stundenplan abgleichen
+# Dreimal täglich Rapla lesen (Zeiten in UTC, morgens vor der ersten Bahn). Der Kalender-Link steht im Secret RAPLA_URL.
+on:
+  schedule:
+    - cron: '23 3,10,16 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: stundenplan
+jobs:
+  abgleich:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RAPLA_URL: ${{ secrets.RAPLA_URL }}
+    steps:
+      - name: Secret vorhanden?
+        id: secret
+        run: |
+          if [ -n "$RAPLA_URL" ]; then echo "da=ja" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Das Secret RAPLA_URL fehlt, der Stundenplan wird nicht abgeglichen."; fi
+      - uses: actions/checkout@v6
+        if: steps.secret.outputs.da == 'ja'
+      - name: Abgleichen
+        if: steps.secret.outputs.da == 'ja'
+        run: node werkzeug/abgleich.mjs
+      - name: Änderung veröffentlichen
+        if: steps.secret.outputs.da == 'ja'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am 'Stundenplan mit Rapla abgeglichen'
+          git push
+          # Commits aus einem Workflow stoßen GitHub Pages nicht von selbst an
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
