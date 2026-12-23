@@ -1,0 +1,128 @@
+@font-face { font-family: "Source Sans 3"; src: url(schrift/source-sans-3-latin-wght-normal.woff2) format("woff2"); font-weight: 200 900; font-display: swap; }
+
+/* DHBW: Rot und Grau. Bahn: helle Flächen, Grün der S-Bahn, Violett der Busse. Rot steht nur für Marke, Haupttaste und Störung. */
+:root {
+  color-scheme: light dark;
+  --rot: light-dark(#D3001A, #FF6470); --taste: #D3001A; --grau: #5C6971;
+  --sbahn: light-dark(#3F7A37, #4B8A42); --bus: light-dark(#76508A, #8A639F); --ubahn: #3465A8; --zug: #5C6971;
+  --grund: light-dark(#F2F4F5, #14181A); --flaeche: light-dark(#FFFFFF, #1F2528); --mulde: light-dark(#ECEFF0, #2B3337); --linie: light-dark(#E1E6E8, #343D42);
+  --text: light-dark(#23292D, #E9EDEF); --leise: light-dark(#5C6971, #A3AEB4);
+  --gut: light-dark(#2B6B32, #8CCB92); --gut-fond: light-dark(#E6F1E7, #22362A); --schlecht: light-dark(#B90018, #FF9097); --schlecht-fond: light-dark(#FBE7E9, #43262A); --knapp: light-dark(#875000, #EDB964);
+  --rand: max(16px, env(safe-area-inset-left)); --innen: 18px; --rund: 16px;
+}
+*, ::before, ::after { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--grund); color: var(--text); font: 17px/1.45 "Source Sans 3", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+h1, h2, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h2 { font-size: 18px; line-height: 1.3; font-weight: 650; margin-bottom: 8px; }
+b { font-weight: 650; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--rot); outline-offset: 2px; }
+.nurlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.kopf { background: var(--flaeche); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(env(safe-area-inset-top) + 8px) var(--rand) 0; }
+.kopf h1 { font-size: 20px; font-weight: 700; color: var(--rot); }
+.kopf button { min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--leise); }
+
+.wahl { background: var(--flaeche); border-bottom: 1px solid var(--linie); padding: 6px var(--rand) 14px; display: grid; gap: 12px; }
+.tage { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--rand)); padding: 3px var(--rand); }
+.tage button { flex: none; min-height: 52px; padding: 6px 14px; text-align: left; line-height: 1.25; border: 0; border-radius: 12px; background: var(--mulde); }
+.tage b, .tage span { display: block; }
+.tage span { font-size: 15px; color: var(--leise); }
+.tage [aria-pressed=true] { background: var(--grau); color: #fff; }
+.tage [aria-pressed=true] span { color: #fff; }
+.richtung { display: flex; background: var(--mulde); border-radius: 12px; padding: 3px; }
+.richtung button { flex: 1; min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--leise); }
+.richtung [aria-pressed=true] { background: light-dark(#fff, #49545A); color: var(--text); font-weight: 650; }
+.eigen { background: var(--flaeche); border-bottom: 1px solid var(--linie); margin-top: -1px; padding: 0 var(--rand) 14px; display: flex; flex-wrap: wrap; gap: 12px; }
+.eigen[hidden] { display: none; }
+.eigen label { flex: 1 1 140px; font-size: 15px; color: var(--leise); }
+input { width: 100%; min-height: 44px; padding: 8px 12px; font-size: 17px; color: var(--text); background: var(--flaeche); border: 1px solid light-dark(#9BA6AC, #63717A); border-radius: 10px; }
+
+main { max-width: 1080px; margin: 0 auto; padding: 14px 12px 0; display: grid; gap: 12px; }
+.haupt, .neben { display: grid; gap: 12px; align-content: start; }
+#anzeige > *, #weg, #liste, #vorlesungen, #andere, #meldungen { background: var(--flaeche); border-radius: var(--rund); padding: 18px var(--innen); }
+#weg:empty, #liste:empty, #vorlesungen:empty, #andere:empty, #meldungen:empty { display: none; }
+#anzeige { display: grid; gap: 12px; }
+
+/* Nächste Abfahrt und Ankunft */
+.oben { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.oben > span:first-child { display: flex; align-items: center; gap: 9px; }
+.oben > span:last-child { flex: none; color: var(--leise); }
+.zeiten { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+.zeiten small { display: block; font-size: 15px; color: var(--leise); }
+.zeiten strong { display: block; font-size: 42px; line-height: 1.12; font-weight: 600; letter-spacing: -.015em; }
+.zeiten strong.spaet { color: var(--schlecht); }
+.zeiten span { display: block; line-height: 1.3; }
+.lagen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.lage { padding: 4px 11px; border-radius: 8px; background: var(--mulde); color: var(--leise); font-weight: 600; font-size: 16px; }
+.lage.gruen { background: var(--gut-fond); color: var(--gut); } .lage.alarm { background: var(--schlecht-fond); color: var(--schlecht); }
+.dazu { margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--linie); color: var(--leise); }
+.knapp { color: var(--knapp); } .schlecht { color: var(--schlecht); }
+.laedt { min-height: 190px; color: var(--leise); }
+.satz { font-size: 20px; line-height: 1.3; font-weight: 650; margin-bottom: 4px; }
+.leer .haupttaste { margin-top: 18px; max-width: 320px; }
+#anzeige > .hinweis { background: var(--schlecht-fond); }
+
+.linie { flex: none; display: inline-block; padding: 0 9px; min-width: 40px; text-align: center; font-weight: 650; font-size: 15px; line-height: 24px; color: #fff; background: var(--zug); border-radius: 7px; }
+.linie.sbahn { background: var(--sbahn); border-radius: 99px; } .linie.bus { background: var(--bus); } .linie.ubahn { background: var(--ubahn); }
+.gut { color: var(--gut); } .spaet { color: var(--schlecht); }
+s { color: var(--leise); font-size: .9em; }
+
+.verlauf li { display: grid; grid-template-columns: 48px 1fr; column-gap: 34px; position: relative; padding-block: 4px; }
+.verlauf .zeit { text-align: right; display: flex; flex-direction: column; line-height: 1.3; }
+.verlauf .halt { font-weight: 600; --f: var(--sbahn); } .verlauf .fahrt { --f: var(--sbahn); padding-block: 8px; color: var(--leise); }
+.verlauf .bus { --f: var(--bus); }
+.verlauf .linie { margin-right: 6px; }
+.verlauf li::before { content: ""; position: absolute; left: 63px; top: 0; bottom: 0; width: 3px; background: var(--f); }
+.verlauf .halt::before { top: 15px; } .verlauf .halt.ende::before { top: 0; bottom: calc(100% - 15px); }
+.verlauf .halt::after { content: ""; position: absolute; left: 58px; top: 9px; width: 13px; height: 13px; border-radius: 50%; border: 3px solid var(--f); background: var(--flaeche); }
+.verlauf .fuss { color: var(--leise); padding-block: 9px; }
+.verlauf .fuss b { color: var(--text); }
+.verlauf .fuss::before { background: radial-gradient(circle, var(--leise) 1.1px, transparent 1.5px) center / 3px 7px; }
+.verlauf .fuss.eng { color: var(--knapp); }
+.gleis { font-size: 15px; font-weight: 400; color: var(--leise); white-space: nowrap; margin-left: 4px; }
+.gleis.neu { color: var(--schlecht); font-weight: 650; }
+
+.liste { margin-inline: -8px; }
+.liste button { width: 100%; min-height: 50px; display: grid; grid-template-columns: 98px 46px 1fr auto; align-items: center; gap: 10px; text-align: left; border: 0; border-radius: 10px; background: none; padding: 6px 10px; }
+.liste [aria-pressed=true] { background: var(--mulde); }
+.z-ab, .z-an { white-space: nowrap; } .z-an { color: var(--leise); }
+.weg > :not(.rolle), .aus > :not(.rolle) { opacity: .6; }
+.rolle { font-size: 16px; color: var(--leise); } .rolle.empfohlen, .rolle.unterwegs { color: var(--gut); font-weight: 650; } .rolle.zuspt, .rolle.flltaus { color: var(--schlecht); } .rolle.knapp { color: var(--knapp); }
+
+.plan li { display: grid; grid-template-columns: 48px 1fr; gap: 14px; padding: 9px 0; line-height: 1.35; }
+.plan li + li, .wege li + li, details + details { border-top: 1px solid var(--linie); }
+.plan .zeit { color: var(--leise); }
+.wege li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; padding: 10px 0; }
+summary { padding: 11px 0; cursor: pointer; } details p { white-space: pre-line; padding-bottom: 14px; color: var(--leise); overflow-wrap: anywhere; }
+
+.taste, .haupttaste { min-height: 44px; padding: 8px 18px; border-radius: 12px; border: 0; background: var(--mulde); font-weight: 600; margin-top: 12px; }
+.hinweis .taste { background: var(--flaeche); display: block; }
+.haupttaste { width: 100%; min-height: 50px; background: var(--taste); color: #fff; font-weight: 650; }
+footer { max-width: 1080px; margin: 0 auto; padding: 18px calc(var(--rand) + 12px) calc(env(safe-area-inset-bottom) + 28px); color: var(--leise); font-size: 15px; display: grid; gap: 6px; }
+
+dialog { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); border: 0; border-radius: 20px; padding: 22px; background: var(--flaeche); color: var(--text); overflow-y: auto; }
+dialog::backdrop { background: rgb(20 24 26 / .5); }
+.feld label { font-weight: 600; display: block; margin-bottom: 4px; }
+.klein { font-size: 15px; color: var(--leise); margin: 6px 0 10px; }
+.treffer:not(:empty) { margin-top: 6px; background: var(--mulde); border-radius: 12px; padding: 4px; }
+.treffer .klein { padding: 4px 10px; margin: 0; }
+.treffer button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 44px; text-align: left; border: 0; border-radius: 9px; background: none; padding: 8px 10px; }
+.treffer small { color: var(--leise); font-size: 15px; }
+.zeile { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 6px 0; }
+.zeile span { flex: none; display: flex; align-items: center; gap: 8px; width: 112px; }
+.zeile input { width: 68px; text-align: right; }
+
+@media (min-width: 860px) {
+  .kopf, .wahl, .eigen { padding-inline: max(28px, calc((100vw - 1056px) / 2)); }
+  .wahl { grid-template-columns: 1fr 260px; align-items: center; }
+  .tage { margin: 0; padding-inline: 3px; }
+  main { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; padding: 22px 28px 0; align-items: start; }
+  .haupt, .neben, #anzeige { gap: 16px; }
+  :root { --innen: 24px; }
+  .zeiten strong { font-size: 48px; }
+}

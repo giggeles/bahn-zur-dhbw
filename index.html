@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bahn zur DHBW</title>
+<meta name="description" content="Zeigt zur nächsten Vorlesung die passende S-Bahn mit Bus-Anschluss, live mit Verspätung, Gleis und Reserve.">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1F2528" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="Zur DHBW">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="symbole/symbol.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="symbole/symbol-180.png">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header class="kopf">
+  <h1>Bahn zur DHBW</h1>
+  <button type="button" id="einstellen">Einstellungen</button>
+</header>
+<nav class="wahl" aria-label="Tag und Richtung">
+  <div class="tage" id="tage"></div>
+  <div class="richtung" id="richtung" role="group" aria-label="Richtung">
+    <button type="button" data-richtung="hin">Hinweg</button>
+    <button type="button" data-richtung="rueck">Rückweg</button>
+  </div>
+</nav>
+<form class="eigen" id="eigen" hidden>
+  <label>Tag <input type="date" id="eigen-datum" required></label>
+  <label><span id="eigen-text">Beginn</span> <input type="time" id="eigen-zeit" required></label>
+</form>
+<main>
+  <div class="haupt">
+    <section id="anzeige" aria-live="polite"></section>
+    <section id="weg"></section>
+  </div>
+  <div class="neben">
+    <section id="liste"></section>
+    <section id="vorlesungen"></section>
+    <section id="andere"></section>
+    <section id="meldungen"></section>
+  </div>
+</main>
+<footer>
+  <p id="stand"></p>
+  <p>Fahrplandaten: <a href="https://www.mobidata-bw.de">MobiData BW / NVBW</a>, <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a>. Alle Angaben ohne Gewähr. Private Seite, kein Angebot der DHBW oder der Deutschen Bahn.</p>
+</footer>
+<dialog id="dialog" aria-labelledby="dialog-titel">
+  <form method="dialog" id="formular">
+    <h2 id="dialog-titel">Einstellungen</h2>
+    <div class="feld">
+      <label for="suche">Dein Bahnhof</label>
+      <input id="suche" type="search" autocomplete="off" placeholder="Name eingeben, z. B. Feuerbach">
+      <div id="treffer" class="treffer"></div>
+      <p class="klein">Es geht jeder Bahnhof mit direkter S-Bahn zum Hauptbahnhof. Die Auswahl bleibt auf diesem Gerät.</p>
+    </div>
+    <label class="zeile">Da sein vor Beginn <span><input type="number" id="vorher" min="0" max="60" inputmode="numeric"> Min.</span></label>
+    <label class="zeile">Bahnen als Reserve <span><input type="number" id="reserve" min="0" max="3" inputmode="numeric"></span></label>
+    <label class="zeile">Fußweg zum Bahnhof <span><input type="number" id="fussStart" min="0" max="60" inputmode="numeric"> Min.</span></label>
+    <label class="zeile">Umstieg am Hauptbahnhof <span><input type="number" id="umstieg" min="1" max="30" inputmode="numeric"> Min.</span></label>
+    <label class="zeile">Fußweg Haltestelle zur DHBW <span><input type="number" id="fussUni" min="0" max="30" inputmode="numeric"> Min.</span></label>
+    <button type="submit" class="haupttaste">Speichern</button>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

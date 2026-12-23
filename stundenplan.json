@@ -1,0 +1,95 @@
+{
+ "termine": [
+  {
+   "datum": "2026-12-10",
+   "von": "08:30",
+   "bis": "12:00",
+   "titel": "Grundlagen Intelligente Systeme",
+   "raum": "LE1-A0.07 Seminarraum"
+  },
+  {
+   "datum": "2026-12-10",
+   "von": "13:00",
+   "bis": "15:30",
+   "titel": "Digitaltechnik",
+   "raum": "LE1-A3.03"
+  },
+  {
+   "datum": "2026-12-11",
+   "von": "09:00",
+   "bis": "13:30",
+   "titel": "Programmieren 1",
+   "raum": "LE1-A3.03"
+  },
+  {
+   "datum": "2026-12-11",
+   "von": "14:00",
+   "bis": "16:45",
+   "titel": "Lineare Algebra",
+   "raum": "LE1-A3.03"
+  },
+  {
+   "datum": "2026-12-14",
+   "von": "08:30",
+   "bis": "11:00",
+   "titel": "Grundlagen Intelligente Systeme",
+   "raum": "LE1-A3.03"
+  },
+  {
+   "datum": "2026-12-15",
+   "von": "09:00",
+   "bis": "12:00",
+   "titel": "Intercultural Communication",
+   "raum": "LE1-A3.03"
+  },
+  {
+   "datum": "2026-12-15",
+   "von": "13:00",
+   "bis": "15:45",
+   "titel": "Lineare Algebra",
+   "raum": "LE1-A3.03"
+  },
+  {
+   "datum": "2026-12-16",
+   "von": "09:30",
+   "bis": "12:00",
+   "titel": "Lineare Algebra",
+   "raum": "LE1-A3.03"
+  },
+  {
+   "datum": "2026-12-16",
+   "von": "13:00",
+   "bis": "14:30",
+   "titel": "Digitaltechnik",
+   "raum": "LE1-A3.03"
+  },
+  {
+   "datum": "2026-12-16",
+   "von": "15:00",
+   "bis": "17:00",
+   "titel": "Grundlagen & Logik",
+   "raum": "LE1-A3.03"
+  },
+  {
+   "datum": "2026-12-17",
+   "von": "10:30",
+   "bis": "13:00",
+   "titel": "Digitaltechnik",
+   "raum": "LE1-A3.03"
+  },
+  {
+   "datum": "2026-12-17",
+   "von": "14:00",
+   "bis": "16:00",
+   "titel": "Grundlagen & Logik",
+   "raum": "LE1-A3.03"
+  },
+  {
+   "datum": "2026-12-18",
+   "von": "09:00",
+   "bis": "13:30",
+   "titel": "Programmieren 1",
+   "raum": "LE1-A3.03"
+  }
+ ]
+}
