@@ -1,16 +1,22 @@
 <!DOCTYPE html>
 <meta charset="utf-8"><title>Vorschau</title>
 <script>
-// Nur zum Entwickeln: echte Fahrpläne, aber erfundene Vorlesungen ab morgen und erfundene Störungen (S-Bahn mit :17 kommt 7 Min. später, :47 fällt aus).
+// Nur zum Entwickeln: echte Fahrpläne, aber erfundene Vorlesungen ab heute und erfundene Störungen (S-Bahn mit :17 kommt 7 Min. später, :47 fällt aus).
+// ?uhr=2026-12-24T07:50 stellt die Uhr der App, ?ohne schaltet die Störungen ab, ?tunnel (oder window.tunnel = true) lässt Abfragen scheitern.
+const wunsch = new URLSearchParams(location.search);
+if (wunsch.has('uhr')) { const wirklich = Date.now.bind(Date), sprung = new Date(wunsch.get('uhr')) - wirklich(); Date.now = () => wirklich() + sprung; }
+window.tunnel = wunsch.has('tunnel');
 const echt = window.fetch.bind(window);
 const tag = (n) => new Date(Date.now() + n * 864e5).toLocaleDateString('sv-SE');
 window.fetch = async (u, o) => {
   if (String(u).includes('stundenplan.json')) return new Response(JSON.stringify({ termine: [
+    { datum: tag(0), von: '09:30', bis: '12:00', titel: 'Lineare Algebra', raum: 'LE1-A3.03' }, { datum: tag(0), von: '13:00', bis: '14:30', titel: 'Digitaltechnik', raum: 'LE1-A3.03' },
     { datum: tag(1), von: '09:30', bis: '12:00', titel: 'Lineare Algebra', raum: 'LE1-A3.03' }, { datum: tag(1), von: '13:00', bis: '14:30', titel: 'Digitaltechnik', raum: 'LE1-A3.03' },
     { datum: tag(2), von: '10:30', bis: '13:00', titel: 'Digitaltechnik', raum: 'LE1-A3.03' }, { datum: tag(5), von: '08:30', bis: '11:00', titel: 'Grundlagen Intelligente Systeme', raum: 'LE1-A3.03' },
     { datum: tag(6), von: '09:00', bis: '13:30', titel: 'Programmieren 1', raum: 'LE1-A3.03' }] }));
+  if (window.tunnel) throw new Error('kein Netz');
   const a = await echt(u, o);
-  if (!String(u).includes('TRIP_REQUEST2')) return a;
+  if (!String(u).includes('TRIP_REQUEST2') || wunsch.has('ohne')) return a;
   const j = await a.json();
   for (const l of (j.journeys ?? []).flatMap((x) => x.legs)) if (l.transportation?.product?.class === 1) {
     l.isRealtimeControlled = true;

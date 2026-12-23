@@ -44,8 +44,8 @@ input { width: 100%; min-height: 44px; padding: 8px 12px; font-size: 17px; color
 
 main { max-width: 1080px; margin: 0 auto; padding: 14px 12px 0; display: grid; gap: 12px; }
 .haupt, .neben { display: grid; gap: 12px; align-content: start; }
-#anzeige > *, #weg, #liste, #vorlesungen, #andere, #meldungen { background: var(--flaeche); border-radius: var(--rund); padding: 18px var(--innen); }
-#weg:empty, #liste:empty, #vorlesungen:empty, #andere:empty, #meldungen:empty { display: none; }
+#anzeige > *, #weg, #liste, #vorlesungen, #andere, #notfall, #meldungen { background: var(--flaeche); border-radius: var(--rund); padding: 18px var(--innen); }
+#weg:empty, #liste:empty, #vorlesungen:empty, #andere:empty, #notfall:empty, #meldungen:empty { display: none; }
 #anzeige { display: grid; gap: 12px; }
 
 /* Nächste Abfahrt und Ankunft */
@@ -66,6 +66,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 14px 12px 0; display: grid; g
 .satz { font-size: 20px; line-height: 1.3; font-weight: 650; margin-bottom: 4px; }
 .leer .haupttaste { margin-top: 18px; max-width: 320px; }
 #anzeige > .hinweis { background: var(--schlecht-fond); }
+#anzeige > .hinweis.ruhig { background: var(--mulde); }
 
 .linie { flex: none; display: inline-block; padding: 0 9px; min-width: 40px; text-align: center; font-weight: 650; font-size: 15px; line-height: 24px; color: #fff; background: var(--zug); border-radius: 7px; }
 .linie.sbahn { background: var(--sbahn); border-radius: 99px; } .linie.bus { background: var(--bus); } .linie.ubahn { background: var(--ubahn); }
@@ -94,13 +95,20 @@ s { color: var(--leise); font-size: .9em; }
 .weg > :not(.rolle), .aus > :not(.rolle) { opacity: .6; }
 .rolle { font-size: 16px; color: var(--leise); } .rolle.empfohlen, .rolle.unterwegs { color: var(--gut); font-weight: 650; } .rolle.zuspt, .rolle.flltaus { color: var(--schlecht); } .rolle.knapp { color: var(--knapp); }
 
-.plan li { display: grid; grid-template-columns: 48px 1fr; gap: 14px; padding: 9px 0; line-height: 1.35; }
-.plan li + li, .wege li + li, details + details { border-top: 1px solid var(--linie); }
+.plan { display: grid; gap: 4px; margin-inline: -8px; }
+.plan button { width: 100%; display: grid; grid-template-columns: 48px 1fr; gap: 14px; padding: 8px 10px; line-height: 1.35; text-align: left; border: 0; border-radius: 10px; background: none; }
+.plan [aria-pressed=true] { background: var(--mulde); }
+.plan + .klein { margin: 8px 0 0; }
+.wege li + li, details + details { border-top: 1px solid var(--linie); }
 .plan .zeit { color: var(--leise); }
-.wege li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; padding: 10px 0; }
+.wege li { display: grid; grid-template-columns: 1fr auto; gap: 5px 14px; padding: 11px 0; }
+.wege li > :nth-child(even) { text-align: right; }
+.linien { display: flex; gap: 5px; justify-content: end; }
 summary { padding: 11px 0; cursor: pointer; } details p { white-space: pre-line; padding-bottom: 14px; color: var(--leise); overflow-wrap: anywhere; }
 
 .taste, .haupttaste { min-height: 44px; padding: 8px 18px; border-radius: 12px; border: 0; background: var(--mulde); font-weight: 600; margin-top: 12px; }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 2px; }
+#meldungen { padding-block: 7px; } details details { margin-top: 0; }
 .hinweis .taste { background: var(--flaeche); display: block; }
 .haupttaste { width: 100%; min-height: 50px; background: var(--taste); color: #fff; font-weight: 650; }
 footer { max-width: 1080px; margin: 0 auto; padding: 18px calc(var(--rand) + 12px) calc(env(safe-area-inset-bottom) + 28px); color: var(--leise); font-size: 15px; display: grid; gap: 6px; }
