@@ -58,7 +58,7 @@ function termin(inhalt) {
 export function fuerApp(termine) {
   return termine.filter((t) => t.datum && t.von && t.bis).map(({ datum, von, bis, titel, mittel }) => ({
     datum, von, bis,
-    titel: titel.replace(/^Vorlesung\s+(?=\S)/, '').replace(/\s*\([^)]*\)$/, '') || 'Vorlesung',
+    titel: titel.replace(/^Vorlesung\s+(?=\S)/, '').replace(/\s*\([^)]*\)$/, '').replace('Forschunsprojekt', 'Forschungsprojekt') || 'Vorlesung',   // Tippfehler steht so in Rapla
     raum: (mittel.find((m) => !m.startsWith('STG-')) ?? '').split(',')[0].replace(/ Vorlesung$/, ''),
   }));
 }
