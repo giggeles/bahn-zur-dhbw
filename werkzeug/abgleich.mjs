@@ -14,14 +14,26 @@ if (adresse.hostname !== 'rapla.dhbw.de' || !schluessel) abbruch('RAPLA_URL ist 
 const [jahr, monat, tag] = heute.split('-').map(Number);
 adresse.search = new URLSearchParams({ key: schluessel, day: tag, month: monat, year: jahr, pages: 20 });
 
-let html;
-try {
-  const antwort = await fetch(adresse, { signal: AbortSignal.timeout(30000) });
-  if (!antwort.ok) abbruch('Rapla antwortet mit Fehler ' + antwort.status);
-  html = await antwort.text();
-} catch (e) { abbruch('Rapla ist nicht erreichbar (' + (e.cause?.code ?? e.name) + ').'); }
-
 const alt = JSON.parse(readFileSync(DATEI, 'utf8'));
+const alter = alt.stand ? (Date.parse(heute) - Date.parse(alt.stand)) / 864e5 : Infinity;   // Tage seit dem letzten Eintrag
+
+// Rapla ist manchmal stundenlang weg. Das ist erst ein Fehler (mit Mail von GitHub), wenn der Plan dadurch veraltet.
+let html, stoerung;
+for (let versuch = 1; versuch <= 3 && !html; versuch++) {
+  if (versuch > 1) await new Promise((weiter) => setTimeout(weiter, 30000));
+  try {
+    const antwort = await fetch(adresse, { signal: AbortSignal.timeout(30000) });
+    if (antwort.ok) html = await antwort.text();
+    else if (antwort.status < 500) abbruch('Rapla antwortet mit Fehler ' + antwort.status + '. Ist der Link noch gültig?');
+    else stoerung = 'Fehler ' + antwort.status;
+  } catch (e) { stoerung = e.cause?.code ?? e.name; }
+}
+if (!html) {
+  if (alter > 10) abbruch(`Rapla ist nicht erreichbar (${stoerung}), der Plan ist vom ${alt.stand}.`);
+  console.log(`::warning::Rapla ist nicht erreichbar (${stoerung}). Der Plan vom ${alt.stand} bleibt, der nächste Lauf versucht es wieder.`);
+  process.exit();
+}
+
 const kuenftig = (termine) => termine.filter((t) => t.datum >= heute);
 let neu;
 try { neu = kuenftig(fuerApp(termineAusRapla(html))); } catch (e) { abbruch(e.message); }
@@ -31,8 +43,7 @@ if (!neu.length && kuenftig(alt.termine).length) abbruch('Rapla liefert keine Te
 const zeile = (t) => JSON.stringify(t);
 const vorher = kuenftig(alt.termine).map(zeile), nachher = neu.map(zeile);
 const weg = vorher.filter((z) => !nachher.includes(z)).length, dazu = nachher.filter((z) => !vorher.includes(z)).length;
-// Ohne Änderung reicht ein Eintrag pro Woche. Daran erkennt die App, dass der Abgleich noch läuft.
-const alter = alt.stand ? (Date.parse(heute) - Date.parse(alt.stand)) / 864e5 : Infinity;
-if (!weg && !dazu && alter < 7) { console.log(`Keine Änderung, ${neu.length} Termine.`); process.exit(); }
+// Ohne Änderung reicht alle drei Tage ein Eintrag. Daran erkennt die App, dass der Abgleich noch läuft.
+if (!weg && !dazu && alter < 3) { console.log(`Keine Änderung, ${neu.length} Termine.`); process.exit(); }
 writeFileSync(DATEI, `{ "stand": "${heute}", "termine": [\n${(neu.length ? neu : alt.termine).map(zeile).join(',\n')}\n] }\n`);
 console.log(`${neu.length} Termine, ${dazu} neu, ${weg} weggefallen.`);

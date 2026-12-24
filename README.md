@@ -12,7 +12,7 @@ Kleine Web-App ohne Build-Schritt. Sie nimmt die nächste Vorlesung aus `stunden
 | `efa.js` | Abfragen an die Fahrplanauskunft |
 | `app.js`, `index.html`, `stil.css` | Oberfläche |
 | `stundenplan.json` | Vorlesungen, wird automatisch geschrieben |
-| `werkzeug/`, `.github/workflows/stundenplan.yml` | Abgleich mit dem Rapla-Kalender, dreimal täglich. Der Kalender-Link liegt im Secret `RAPLA_URL` |
+| `werkzeug/`, `.github/workflows/stundenplan.yml` | Abgleich mit dem Rapla-Kalender, alle drei Stunden. Der Kalender-Link liegt im Secret `RAPLA_URL` |
 | `sw.js`, `manifest.webmanifest` | Installierbar auf dem Homescreen, startet auch offline |
 
 Tests: `npm test` (Node 22). Mit gestellter Uhr und erfundenen Störungen testen: `tests/vorschau.html?uhr=2026-12-24T07:30`. Lokal starten: `python3 -m http.server` im Ordner, dann `http://localhost:8000`.

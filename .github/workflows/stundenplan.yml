@@ -1,8 +1,8 @@
 name: Stundenplan abgleichen
-# Dreimal täglich Rapla lesen (Zeiten in UTC, morgens vor der ersten Bahn). Der Kalender-Link steht im Secret RAPLA_URL.
+# Alle drei Stunden Rapla lesen. GitHub startet geplante Läufe oft Stunden später, deshalb lieber öfter. Der Kalender-Link steht im Secret RAPLA_URL.
 on:
   schedule:
-    - cron: '23 3,10,16 * * *'
+    - cron: '23 */3 * * *'
   workflow_dispatch:
 permissions:
   contents: write
